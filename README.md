@@ -1,5 +1,7 @@
 # 12 Investigation Loops for Performance Marketers
 
+Full guide: [12 Investigation Loops for Performance Marketers](https://adlume.co/blog/fable-investigation-loops/) on the AdLume blog.
+
 Written for Claude Fable 5.1. Every loop ends in a verdict.
 
 A pack of 12 Claude Skills, none of which are checklists. Each one takes a
