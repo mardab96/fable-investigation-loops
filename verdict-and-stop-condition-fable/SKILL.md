@@ -7,7 +7,7 @@ description: Takes a completed investigation loop's raw findings, whichever loop
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 Every loop in this pack is required to end with a verdict, a stop
 condition, and a stated blind spot, and it is entirely possible to type all

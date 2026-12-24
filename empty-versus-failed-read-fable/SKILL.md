@@ -7,7 +7,7 @@ description: Takes one blank or zero-row result from a system read and decides w
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 A blank result and a broken read look identical on a terminal and identical
 on a screen: zero rows either way. Reading a blank result as proof that

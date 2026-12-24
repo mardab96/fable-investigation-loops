@@ -7,7 +7,7 @@ description: Takes one turn where an agent went quiet, stopped short, or answere
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 An agent that stops delivering mid-task is not one problem, it is at least
 three, and they call for opposite fixes. A capability gap gets routed to a
@@ -57,11 +57,21 @@ absence is itself the first finding a pass reports.
 1. Read the agent's final response and split it into what it said it did
    from what the log shows it actually attempted: a stated refusal and an
    attempted-then-blocked tool call are different states even when the
-   words on screen look similar.
+   words on screen look similar. If the turn ran on the Claude API, read the
+   raw response first: `stop_reason: "refusal"` with a `category` inside `stop_details`
+   is a classifier decline named by the platform. It settles the policy
+   bucket without a wording read. A `null` category is still a refusal with no
+   named ground. A request that failed with a 400 `invalid_request_error`
+   (for example `tool_choice` set to `any` or to a named tool, which Claude
+   Fable 5.1 rejects) is a request-config fault, which belongs to the
+   provisioning bucket and is not a refusal.
 2. Check whether any tool call was attempted at all in the turn. Zero calls
    attempted narrows the field to "never given the tool" or "chose not to
    call an available one"; at least one call attempted narrows it to
-   "capability" or "policy".
+   "capability" or "policy". Note the effort level the turn ran at: on Claude
+   Fable 5.1 a `low` effort turn answers from memory more often and calls
+   search or retrieval tools less often, so a zero-call turn there needs one
+   rerun at a higher effort before it counts as "chose not to call".
 3. Where a tool call was attempted and returned nothing or an error, hand
    that specific result to `empty-versus-failed-read-fable` before drawing
    any conclusion about capability or policy from it. A failed read reads
@@ -117,9 +127,14 @@ to `safety-versus-capability-split-fable` by name.
   is routing the task to a different workflow or a person, not to the same
   agent again with different words.
 - Policy block, evidenced by permission-shaped wording repeated across the
-  retry: `approval`. Whether to work around, escalate, or accept the block
-  is a decision about where a guardrail sits, and this loop reads the
-  evidence for it without making that call itself.
+  retry, or by a `stop_reason: "refusal"` with a `category` inside `stop_details`:
+  `approval`. Whether to work around, escalate, or accept the block is a
+  decision about where a guardrail sits, and this loop reads the evidence for
+  it without making that call itself. Retrying on a fallback model changes
+  which guardrail applies and is part of that decision. Claude Fable 5.1's
+  documented fallback targets are Claude Opus 4.8 and Claude Opus 5. A
+  `reasoning_extraction` category has no recommended fallback: the prompt asked
+  for the model's reasoning in the output text, and the fix is to reword it.
 - Classification still tied between two buckets after `loop.max_passes`, or
   fewer than `evidence.min_artifacts` artifacts available: `needs_data`,
   naming the missing artifact by name (usually the tool-call log or the

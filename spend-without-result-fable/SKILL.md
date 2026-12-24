@@ -7,7 +7,7 @@ description: Takes a segment (a campaign, an audience, a placement, a search ter
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 A zero in the conversion column next to real spend gets treated as
 self-evidently wasteful more often than the evidence supports. Some zeros

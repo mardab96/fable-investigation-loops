@@ -7,7 +7,7 @@ description: Takes a set of conversions flagged as possibly counted twice across
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 A duplicate conversion is not one failure mode, it is several: a browser tag
 and a server event both firing for the same purchase, an offline import
@@ -103,9 +103,9 @@ still missing for each.
   key: `action`. The move is leaving both records in place and stating
   explicitly that the coincidence was checked and ruled out, so the same
   group is not re-flagged next cycle.
-- Group unresolved after `loop.max_passes`, or no independent count exists
-  to confirm a duplicate call: `needs_data`, naming the independent source
-  that would settle it.
+- Group unresolved after `loop.max_passes`, or a group with an available
+  independent count that was not checked before the duplicate call:
+  `needs_data`, naming the missing comparison that would settle it.
 - The fix for a confirmed duplicate would touch billed revenue already
   reported to a client or a partner, or would edit customer-facing records:
   `approval`, regardless of how clear the duplicate itself is, because the

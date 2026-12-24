@@ -126,7 +126,7 @@ point where the writing stopped.
 
 ## Thresholds
 
-`references/thresholds.md` is the only home for a number in this pack. A
+`references/fable-thresholds.md` is the only home for a number in this pack. A
 skill cites the key. When a threshold is moved for a specific account, the
 output says which key was moved, to what, and why; an unexplained
 recalibration reads as a fact rather than as the judgment call it is.

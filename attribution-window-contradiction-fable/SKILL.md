@@ -7,7 +7,7 @@ description: Takes two systems reporting different conversion counts for the sam
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 Two systems set to different attribution windows will disagree about the
 same underlying conversions even when both are working correctly, and the
@@ -52,9 +52,11 @@ confirmation the two events being compared are the same underlying action.
 1. State each system's window explicitly: click window length, whether
    view-through counts, and the lookback period, rather than assuming a
    platform default that may have been changed.
-2. Compare the two window lengths directly. A longer window will show more
-   conversions for the same period by construction, and the difference this
-   alone produces is not a data-quality problem.
+2. Compare the two window lengths directly. For the same event population and
+   otherwise identical attribution model and crediting rules, a longer
+   eligibility window can include additional credited conversions. Do not treat
+   a difference as a data-quality problem until those other conditions are
+   compared.
 3. Check whether the period being compared has fully closed relative to its
    own window as of the pull date, per `drop.window_rule`. A window still
    open will always undercount relative to one that has closed, and

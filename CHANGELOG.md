@@ -2,6 +2,23 @@
 
 All notable changes to this pack. Dates are the day the change was made.
 
+## [1.1.0] - 2026-10-12
+
+Audit against the Claude Fable 5.1 documentation.
+
+### Changed
+- README: AWS listed as a platform; thinking described as always on; sources and date added; four documented behaviours listed (classifier refusals with a `category` inside `stop_details`, 400 on forced `tool_choice`, fewer tool calls at `low` effort, one tool call per turn).
+- `agent-blocked-investigation-fable`: reads the raw API refusal first; a 400 `invalid_request_error` is a request-config fault, not a refusal.
+- `safety-versus-capability-split-fable`: a named refusal category counts as a named ground; a `null` category counts as a generic decline.
+- Model name `claude-fable-5-1` unchanged.
+- README install block no longer copies `AGENTS.md` or `selftest.py` into `~/.claude/skills`.
+- Attribution-window helper now distinguishes elapsed time from fresh, final data before reporting a count as settled.
+- Renamed: `references/thresholds.md` is now `references/fable-thresholds.md`, because other packs ship a file with the old name and a shared install overwrote one with another. Skills, both helpers, README, AGENTS and the validator cite the new name; the values are unchanged. Upgrading: before deleting a `thresholds.md` already in `~/.claude/skills/references/`, check which pack it came from (compare with each cloned pack, for example with `shasum`). Nothing here deletes it for you.
+
+### Fixed
+- 2026-12-24: `compare_conversion_sources.py` stops when one key is on two rows. Before, it kept only the last row and could report a gap that was not there. It also stops on a blank value or a missing column, says when the two files share no key, and leaves out a `Total` row.
+- 2026-12-24: `attribution_window_check.py` explains a window below 1 day instead of crashing.
+
 ## [1.0.0] - 2026-09-11
 
 First release. 12 investigation loops, one shared verdict enum, one shared

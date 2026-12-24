@@ -5,7 +5,7 @@ Earns its name the way `../../ad-creative-claude-skills/scripts/
 selftest.py` does: it does not re-run the helper scripts and check they
 produced *some* output, it recomputes their results by an independent
 algebraic route and asserts the two agree. It also re-parses
-`references/thresholds.md` on its own, separately from how each helper
+`references/fable-thresholds.md` on its own, separately from how each helper
 script parses it, and asserts every parse landed on the same value, so a
 number changing in that file and nowhere else is what is supposed to
 happen, while a number changing in one script and not the other is what
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
-THRESHOLDS = ROOT / "references" / "thresholds.md"
+THRESHOLDS = ROOT / "references" / "fable-thresholds.md"
 
 FAILURES: list[str] = []
 
@@ -51,7 +51,7 @@ window_mod = load_module("attribution_window_check", SCRIPTS / "attribution_wind
 
 
 # ---------------------------------------------------------------------------
-# 1. references/thresholds.md parses to the same values from both scripts'
+# 1. references/fable-thresholds.md parses to the same values from both scripts'
 #    own parsing functions, independently of each other.
 # ---------------------------------------------------------------------------
 
@@ -66,7 +66,7 @@ material_gap_from_compare = compare_mod.read_threshold_percent(
 independent_match = re.search(
     r"signal\.material_gap.{0,40}?(\d+(?:\.\d+)?)%", thresholds_text, re.S
 )
-check(independent_match is not None, "could not independently locate signal.material_gap in thresholds.md")
+check(independent_match is not None, "could not independently locate signal.material_gap in fable-thresholds.md")
 if independent_match:
     independent_value = float(independent_match.group(1)) / 100.0
     check(
@@ -271,6 +271,34 @@ if drop_example.exists():
     check("drop.window_rule" in text, "drop example must cite drop.window_rule as the resolving mechanism")
     check("verdict: action" in text, "drop example must end in a verdict, not a bare description")
 
+
+# ---------------------------------------------------------------------------
+# 5b. Input that would change the gap quietly stops the run. 60 + 40 on two
+#     rows for one key used to be read as 40.
+# ---------------------------------------------------------------------------
+
+with tempfile.TemporaryDirectory() as _tmp:
+    good = Path(_tmp) / "b.csv"
+    good.write_text("key,value\na,80\nb,50\n", encoding="utf-8")
+    for label, body, code, expected in (
+        ("repeated key", "key,value\na,60\na,40\nb,50\n", 2, "more than one row"),
+        ("blank value", "key,value\na,\nb,50\n", 2, "blank is not a zero"),
+        ("missing column", "campaign,value\na,1\n", 2, "missing column"),
+        ("no shared key", "key,value\nx,1\n", 2, "share no key"),
+        ("totals row", "key,value\na,100\nb,50\nTotal,150\n", 0, "20.0%  yes"),
+    ):
+        bad = Path(_tmp) / "a.csv"
+        bad.write_text(body, encoding="utf-8")
+        run_result = subprocess.run(
+            [sys.executable, str(SCRIPTS / "compare_conversion_sources.py"), str(bad), str(good)],
+            capture_output=True, text=True, check=False,
+        )
+        check(
+            run_result.returncode == code
+            and expected in run_result.stdout
+            and "MISSING" not in (run_result.stdout if label == "totals row" else ""),
+            f"compare_conversion_sources.py on a {label}: exit {run_result.returncode}, {run_result.stdout}",
+        )
 
 # ---------------------------------------------------------------------------
 # 6. The structural validator itself passes on the pack as shipped. This is

@@ -17,7 +17,7 @@ in `needs_data`:
 - `approval` - the cause is known, but the move that follows it crosses a
   line this pack does not cross on its own: money, customer data, publication,
   or anything not cleanly reversible (`move.reversibility_rule` in
-  `thresholds.md` draws that line). A human decides, not the loop.
+  `fable-thresholds.md` draws that line). A human decides, not the loop.
 
 Cited verbatim by every skill, in exactly this form, in both the Output
 format section and the Guardrails section:

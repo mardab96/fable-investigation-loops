@@ -9,7 +9,7 @@ that gap is computed the same way every time, rather than eyeballed from
 two totals.
 
 Threshold implemented: `signal.material_gap`, parsed from
-`references/thresholds.md` at run time rather than hardcoded, so a change
+`references/fable-thresholds.md` at run time rather than hardcoded, so a change
 to that file changes what this script flags without anyone touching this
 file.
 
@@ -28,16 +28,17 @@ Run:
 from __future__ import annotations
 
 import csv
+import math
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-THRESHOLDS = ROOT / "references" / "thresholds.md"
+THRESHOLDS = ROOT / "references" / "fable-thresholds.md"
 
 
 def read_threshold_percent(key: str, thresholds_text: str) -> float:
-    """Pull the bolded percentage for `key` out of thresholds.md.
+    """Pull the bolded percentage for `key` out of fable-thresholds.md.
 
     Matches the row's key column exactly, then reads the first percentage
     figure in that row's bolded value. Raises if the key or a percentage
@@ -57,10 +58,37 @@ def read_threshold_percent(key: str, thresholds_text: str) -> float:
 
 
 def load_rows(path: Path) -> dict[str, float]:
+    """One value per key. Stops on input that would change the gap quietly: a
+    blank or invalid value, a key on two rows, a missing column."""
     rows: dict[str, float] = {}
-    with path.open(newline="", encoding="utf-8") as handle:
-        for row in csv.DictReader(handle):
-            rows[row["key"]] = float(row["value"])
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        missing = [c for c in ("key", "value") if c not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(f"{path.name}: missing column(s): {', '.join(missing)}")
+        for row_number, row in enumerate(reader, start=2):
+            key = (row["key"] or "").strip()
+            if not key:
+                raise ValueError(f"{path.name} row {row_number}: key is blank")
+            label = key.casefold()
+            if label in {"total", "totals", "grand total"} or label.startswith("total:"):
+                print(f"NOTE: totals row left out: {path.name} row {row_number}", file=sys.stderr)
+                continue
+            try:
+                value = float(row["value"] or "")
+            except ValueError:
+                raise ValueError(
+                    f"{path.name} row {row_number}: value is blank or not a number; a blank is not a zero"
+                ) from None
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(f"{path.name} row {row_number}: value must be finite and not negative")
+            if key in rows:
+                raise ValueError(
+                    f"{path.name} row {row_number}: key {key!r} is on more than one row; sum it into one row first"
+                )
+            rows[key] = value
+    if not rows:
+        raise ValueError(f"{path.name}: no data rows")
     return rows
 
 
@@ -118,8 +146,12 @@ def main(argv: list[str]) -> int:
     thresholds_text = THRESHOLDS.read_text(encoding="utf-8")
     material_gap = read_threshold_percent("signal.material_gap", thresholds_text)
 
-    rows_a = load_rows(Path(argv[1]))
-    rows_b = load_rows(Path(argv[2]))
+    try:
+        rows_a = load_rows(Path(argv[1]))
+        rows_b = load_rows(Path(argv[2]))
+    except (OSError, ValueError) as exc:
+        print(f"needs_data: {exc}")
+        return 2
     results = compare(rows_a, rows_b, material_gap)
 
     print(f"signal.material_gap = {material_gap:.0%}")
@@ -138,6 +170,9 @@ def main(argv: list[str]) -> int:
         )
 
     print()
+    if not set(rows_a) & set(rows_b):
+        print("needs_data: the two files share no key, so no gap was measured")
+        return 2
     print(
         "material rows found"
         if any_material

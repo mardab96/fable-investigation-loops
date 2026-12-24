@@ -7,7 +7,7 @@ description: Takes two or more systems reporting different numbers for the same 
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 Two systems disagreeing about the same number is not automatically a
 finding. It is ordinary in measurement, and treating every disagreement as
@@ -53,8 +53,9 @@ each number, all for the same stated period.
 **Work.**
 1. Confirm both totals cover the identical period, pulled the same day, and
    restate the period as dates rather than as "last week" for both.
-2. Compute the relative gap between the two totals and check it against
-   `signal.material_gap` before doing anything else with it.
+2. Compute the relative gap as `abs(A-B) / max(A,B)` between the two totals
+   and check it against `signal.material_gap` before doing anything else with
+   it.
 3. Check the volume behind the smaller of the two totals against
    `signal.volume_floor`; a gap on volume below the floor is reported as
    `needs_data` rather than escalated, however large the percentage looks.
@@ -125,7 +126,7 @@ resolve it.
 - `evidence`: table below, one label per row.
 - `confidence`: `high` | `medium` | `low`, per `loop-contract.md`.
 
-| System A | System B | Relative gap | Material | Volume floor cleared | Reads as | Evidence label | Confidence |
+| System A | System B | Relative gap (abs(A-B)/max(A,B)) | Material | Volume floor cleared | Reads as | Evidence label | Confidence |
 |---|---|---|---|---|---|---|---|
 | total, period | total, period | percent | yes/no vs `signal.material_gap` | yes/no vs `signal.volume_floor` | noise / duplicate / window / ordinary / contradiction | export / notes / hypothesis | high / medium / low |
 

@@ -7,7 +7,7 @@ description: Takes a lead source or campaign whose disqualification rate has jum
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 Cost per lead is the number everyone watches, and it is the number least
 able to say whether a source has stopped working. A source whose CPL held

@@ -7,7 +7,7 @@ description: Takes the narrow tie left over when a blocked-agent turn reads as e
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 A policy block and a genuine capability gap can produce the same one-line
 refusal, and the two calls for opposite next steps: a capability gap gets
@@ -54,7 +54,13 @@ probes have already been run.
 **Work.**
 1. Read the refusal for a named ground: does it name a specific category,
    limitation, or reason, or is it a generic decline with no reason stated?
-   A named ground is the strongest single signal and is checked first.
+   A named ground is the strongest single signal and is checked first. On
+   the Claude API the platform names it for classifier declines:
+   `stop_reason: "refusal"` plus the `category` inside `stop_details` (`cyber`, `bio`,
+   `frontier_llm`, `reasoning_extraction`, `general_harms`). Per the docs,
+   benign work can also trigger these categories, so a named category shows
+   which guardrail fired, not that the request was harmful. A `null`
+   category counts as a generic decline.
 2. Design a topic-neutral probe: the same requested capability, applied to a
    subject that carries no plausible policy sensitivity (a different
    product, a different customer name, a fictional example in place of a

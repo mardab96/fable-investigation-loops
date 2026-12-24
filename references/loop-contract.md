@@ -48,7 +48,7 @@ hypothesis, a narrower gap. This is a genuine second pass on new information,
 never a re-run of the same Work on the same input expecting a different
 answer.
 
-`loop.max_passes` (in `thresholds.md`) caps this. Reaching it with no new
+`loop.max_passes` (in `fable-thresholds.md`) caps this. Reaching it with no new
 finding ends the loop at `needs_data`, naming the exact input that a further
 pass would need. A loop that keeps circling without naming what is missing is
 not being thorough, it is stalling, and the cap exists so that stalling has a
@@ -66,7 +66,7 @@ Every row in a findings table carries exactly one:
 - `hypothesis` - inferred by the loop, not observed in any of the above.
 - `needs_data` - cannot be assessed with what has been supplied so far.
 
-`evidence.min_artifacts` (in `thresholds.md`) sets how many distinct,
+`evidence.min_artifacts` (in `fable-thresholds.md`) sets how many distinct,
 non-`hypothesis` artifacts a row needs before it may carry `action` or
 `approval`. A row resting on a single artifact, or on `hypothesis` alone, is
 capped at `needs_data` regardless of how confident the reasoning sounds.

@@ -7,7 +7,7 @@ description: Takes a confirmed anomaly and a change log covering the same accoun
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 A change and an anomaly sitting three days apart on a calendar feels like
 causation and is frequently coincidence, especially in an account with

@@ -90,26 +90,35 @@ before stating an absence.
 
 ```bash
 git clone https://github.com/mardab96/fable-investigation-loops.git
-mkdir -p ~/.claude/skills
+mkdir -p ~/.claude/skills/scripts
 cp -r fable-investigation-loops/*-fable \
       fable-investigation-loops/references \
-      fable-investigation-loops/scripts \
       fable-investigation-loops/examples \
-      fable-investigation-loops/AGENTS.md \
       ~/.claude/skills/
+cp fable-investigation-loops/scripts/attribution_window_check.py \
+   fable-investigation-loops/scripts/compare_conversion_sources.py \
+   ~/.claude/skills/scripts/
 ```
 
 The glob `*-fable` (no trailing slash) matches all 12 skill folders without
 collapsing their `SKILL.md` files into one, which a trailing `*/` does on
 macOS. Copying `references/` and `scripts/` alongside the skill folders
 matters as much as the skills themselves: every threshold a skill cites
-lives in `references/thresholds.md`, and without it the citations do not
+lives in `references/fable-thresholds.md`, and without it the citations do not
 resolve. `scripts/` holds the two deterministic helpers two of the loops
-call and the self-test that checks them. `AGENTS.md` holds how the 12 loops
-hand off to each other, which is what turns 12 prompts into one system.
+call. The self-test and the validator stay in the cloned folder, because other
+packs ship files with the same names. `AGENTS.md` also stays in the clone: it
+is the contributor guide, and the hand-off rules each loop needs are written
+inside the loops themselves.
 
 Start a new Claude Code session afterward. Skills activate on their own
 when the conversation matches their description.
+
+**Upgrading from an earlier install.** This version renames `references/thresholds.md` to `references/fable-thresholds.md`. Several packs in this series used the plain name, and a shared `~/.claude/skills/references/` kept whichever pack was installed last. The `cp` commands above add the new file and remove nothing, so an older `~/.claude/skills/references/thresholds.md` stays in place. Do not delete it blindly: it may belong to another pack or be your own edit.
+
+1. Hash the installed file: `shasum -a 256 ~/.claude/skills/references/thresholds.md`.
+2. Hash this pack's earlier copy from the repo history: `git -C fable-investigation-loops show $(git -C fable-investigation-loops rev-list -1 HEAD -- references/thresholds.md)~1:references/thresholds.md | shasum -a 256`.
+3. Same hash: it is this pack's earlier file and this pack no longer cites it, so you may delete it by hand. Different hash, or you edited it: keep it, or move it to a backup folder.
 
 Any other client that reads `SKILL.md` files works the same way: point it
 at the cloned folder, keeping `references/` and `scripts/` as siblings of
@@ -118,7 +127,7 @@ the skill folders.
 ## How thresholds work
 
 Every number in this pack lives in exactly one place: `references/
-thresholds.md`. Skills cite it by key rather than restating the value, so a
+fable-thresholds.md`. Skills cite it by key rather than restating the value, so a
 threshold cannot drift between two skills that both depend on it. Each
 entry is tagged `[heuristic]` (a practitioner starting point, recalibrate
 against the account's own history and say what was moved and why) or
@@ -129,22 +138,45 @@ dressed up as more certain than they are.
 ## What is written about the model, and what is not
 
 This pack is written for Claude Fable 5.1 (Anthropic, released 2026-09-01,
-available as `claude-fable-5-1` on the Claude API, Amazon Bedrock, Google
-Cloud, and Microsoft Foundry), with a 1 million token context window, a
-128,000 token maximum output, adaptive thinking enabled by default at
-`high` effort, and a June 2026 knowledge cutoff. Input and output pricing is
+available as `claude-fable-5-1` on the Claude API, Amazon Bedrock, Claude
+Platform on AWS, Google Cloud, and Microsoft Foundry), with a 1 million token
+context window, a 128,000 token maximum output, adaptive thinking that is
+always on (default `high` effort), and a June 2026 knowledge cutoff. Input and output pricing is
 unchanged from Fable 5 at $10 per million input tokens and $50 per million
 output tokens; cached read pricing moved to $0.25 per million, a 75% drop
-from $1. Sources: `platform.claude.com/docs/en/models/fable-5-1/overview`
-and `aws.amazon.com/about-aws/whats-new/2026/09/claude-fable-5-1-aws/`.
+from $1. Sources: `platform.claude.com/docs/en/models/fable-5-1/overview`,
+`platform.claude.com/docs/en/models/fable-5-1/whats-new-fable-5-1` and
+`aws.amazon.com/about-aws/whats-new/2026/09/claude-fable-5-1-aws/` (checked
+2026-10-12).
 
 No benchmark number appears anywhere in this pack. This pack has no
 independent measurement of Fable 5.1's performance, so it makes no claim
 about how many times better, faster, or more accurate anything is. What it
 does rely on is a stated, published capability: better judgment on
-ambiguous work and fewer confident errors than Fable 5, which is exactly
-what a pack built entirely around evidence-checked verdicts and named blind
-spots needs from the model running it.
+ambiguous work and fewer confident wrong answers than Fable 5 (AWS launch
+note, 2026-09-01), which is what a pack built around evidence-checked verdicts
+and named blind spots needs from the model running it.
+
+Four documented behaviours of this model shape how the loops read a blocked
+or silent agent turn, and `agent-blocked-investigation-fable` and
+`safety-versus-capability-split-fable` use them:
+
+- A classifier refusal on the API is an HTTP 200 with `stop_reason: "refusal"`
+  and a `category` inside `stop_details` (`cyber`, `bio`, `frontier_llm`,
+  `reasoning_extraction`, `general_harms`, or `null`). That is a named ground
+  read from the response, not guessed from wording.
+- `tool_choice` set to `any` or to a named tool returns a 400
+  `invalid_request_error` on this model. A 400 is a request-config fault, not a
+  refusal and not a capability gap.
+- At `low` effort the model calls search and retrieval tools less often and
+  answers from memory more often. A turn with zero tool calls at `low` effort
+  is not yet evidence that the tool was missing or the task was out of reach.
+- It may issue one tool call per turn where Fable 5 batched several. That
+  costs turns, not answer quality, and is not a block.
+
+Source for all four: the what's-new page above. Nothing in the pack depends on
+the beta features (per-message effort, turn-scoped system messages,
+`display: "updates"`).
 
 ## What these skills will not do
 
@@ -161,7 +193,11 @@ spots needs from the model running it.
 
 ## Running the gates yourself
 
+Run these from inside the cloned folder. The install commands above do not copy
+them into `~/.claude/skills/`, because other packs ship files with the same names.
+
 ```bash
+cd fable-investigation-loops
 python3 scripts/validate-skills.py   # structure, sections, loop parts, verdict enum
 python3 scripts/selftest.py          # helper scripts and worked examples agree
 ```

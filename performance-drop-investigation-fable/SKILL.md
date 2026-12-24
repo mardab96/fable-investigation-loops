@@ -7,7 +7,7 @@ description: Takes a metric that looks like it suddenly got worse and works thro
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 Most "the numbers dropped" conversations start from the assumption that
 something broke, and a large share of them are actually normal variance on

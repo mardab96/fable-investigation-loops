@@ -3,7 +3,7 @@
 
 Owner skills: `attribution-window-contradiction-fable` and
 `performance-drop-investigation-fable` (both cite `drop.window_rule`, in
-`references/thresholds.md`, before reading a period-over-period
+`references/fable-thresholds.md`, before reading a period-over-period
 comparison). This script computes, deterministically, whether a reporting
 period has actually finished filling in relative to a stated attribution
 window, so "the current period looks down" never gets read as a real
@@ -11,7 +11,7 @@ decline while conversions for it are still arriving.
 
 The attribution window length itself is account- and platform-specific
 (a 7-day click window, a 30-day view window, a CRM's own lag) and is
-supplied as an argument rather than pulled from `references/thresholds.md`,
+supplied as an argument rather than pulled from `references/fable-thresholds.md`,
 because `drop.window_rule` states the COMPARISON rule (same-weekday 7-day
 windows, never compare open against closed) and does not, and should not,
 pin one account's attribution setting as if it were a pack-wide constant.
@@ -32,11 +32,11 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-THRESHOLDS = ROOT / "references" / "thresholds.md"
+THRESHOLDS = ROOT / "references" / "fable-thresholds.md"
 
 
 def read_threshold_note(key: str, thresholds_text: str) -> str:
-    """Pull the bolded value for `key` out of thresholds.md, for display only."""
+    """Pull the bolded value for `key` out of fable-thresholds.md, for display only."""
     pattern = rf"^\|\s*`{re.escape(key)}`\s*\|\s*\*\*(.+?)\*\*"
     match = re.search(pattern, thresholds_text, re.M)
     if not match:
@@ -49,14 +49,13 @@ def check(period_end: date, pull_date: date, window_days: int) -> dict:
 
     days_elapsed: whole days between the period's own end date and the
     date the comparison is being pulled on.
-    is_closed: the window has fully lapsed, so every conversion that will
-    ever be attributed to that period has had the chance to land.
-    days_remaining: 0 once closed; otherwise how many more days the window
-    needs before it is safe to read as final.
+    is_closed: the stated attribution window has elapsed. This does not prove
+    every late conversion or data refresh has arrived.
+    days_remaining: 0 once elapsed; otherwise how many more days remain before
+    the stated window has elapsed.
     fill_ratio: days_elapsed / window_days, capped at 1.0, as a rough
-    deterministic estimate of how much of the window has passed; not a
-    claim about how many conversions have actually landed, which this
-    script has no way to observe.
+    deterministic measure of elapsed window time. It is not a claim about how
+    many conversions have actually landed.
     """
     if window_days <= 0:
         raise ValueError("window_days must be a positive integer")
@@ -87,6 +86,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv[1:])
+    if args.window_days < 1:
+        print("window-days must be 1 or more")
+        return 2
     if args.pull_date < args.period_end:
         print("pull-date is before period-end; nothing to check yet")
         return 2
@@ -103,11 +105,11 @@ def main(argv: list[str]) -> int:
     print(f"days elapsed:  {result['days_elapsed']}")
     print(f"fill ratio:    {result['fill_ratio']:.0%}")
     if result["is_closed"]:
-        print("status: CLOSED - safe to read as a final count")
+        print("status: WINDOW ELAPSED - inspect data freshness before calling the count final")
     else:
         print(
             f"status: OPEN - {result['days_remaining']} day(s) remaining "
-            "before this period may be read as final"
+            "before the stated attribution window elapses"
         )
     return 0
 

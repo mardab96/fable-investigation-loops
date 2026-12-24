@@ -223,7 +223,7 @@ def without_transcripts(text: str) -> str:
 
 
 def protected_values(thresholds_text: str) -> dict[str, str]:
-    """Every bolded, unit-bearing figure in thresholds.md, keyed by owner.
+    """Every bolded, unit-bearing figure in fable-thresholds.md, keyed by owner.
 
     Unit-bearing only: a bare number cannot be told apart from unrelated
     prose (a step count, a transaction id) without one.
@@ -247,9 +247,9 @@ def value_restated(value: str, normalised: str) -> bool:
 
 def pack_gates(paths: list[Path], root: Path) -> list[str]:
     problems: list[str] = []
-    thresholds = root / "references" / "thresholds.md"
+    thresholds = root / "references" / "fable-thresholds.md"
     if not thresholds.exists():
-        return ["references/thresholds.md is missing; every skill cites it"]
+        return ["references/fable-thresholds.md is missing; every skill cites it"]
 
     thresholds_text = thresholds.read_text(encoding="utf-8")
     known_keys = {
@@ -258,7 +258,7 @@ def pack_gates(paths: list[Path], root: Path) -> list[str]:
     }
     if len(known_keys) != 7:
         problems.append(
-            f"expected 7 threshold keys in references/thresholds.md, found "
+            f"expected 7 threshold keys in references/fable-thresholds.md, found "
             f"{len(known_keys)}: {sorted(known_keys)}"
         )
     protected = protected_values(thresholds_text)
@@ -296,7 +296,7 @@ def pack_gates(paths: list[Path], root: Path) -> list[str]:
                 if value_restated(value, normalised):
                     problems.append(
                         f"{rel}: restates the value '{value}', which belongs to "
-                        f"`{owner}` in references/thresholds.md. Cite the key instead"
+                        f"`{owner}` in references/fable-thresholds.md. Cite the key instead"
                     )
 
     cited: set[str] = set()
@@ -305,7 +305,7 @@ def pack_gates(paths: list[Path], root: Path) -> list[str]:
             cited |= set(re.findall(r"`([a-z_]+\.[a-z_]+)`", path.read_text(encoding="utf-8")))
     for key in sorted(known_keys - cited):
         problems.append(
-            f"references/thresholds.md defines `{key}` and nothing cites it. "
+            f"references/fable-thresholds.md defines `{key}` and nothing cites it. "
             "Wire it in or delete it"
         )
 

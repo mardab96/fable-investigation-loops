@@ -7,7 +7,7 @@ description: Takes a cause another loop in this pack has already named, with its
 
 Shared enum and field contract: `../references/verdicts.md`. Loop structure
 and the repeat rule: `../references/loop-contract.md`. Every number cited
-here lives in `../references/thresholds.md`.
+here lives in `../references/fable-thresholds.md`.
 
 Naming a cause correctly and then acting on it at the wrong scale produces
 almost the same amount of damage as naming the wrong cause. A confirmed
